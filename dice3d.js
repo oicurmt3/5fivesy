@@ -7,6 +7,8 @@ const INNER_X = 4.55;
 const INNER_Z = 2.72;
 const WALL_T = 0.26;
 const REST_GAP = DIE_SIZE + 0.34;
+const LANE_GAP = 1.76;
+const CORNER_RADIUS = 0.16;
 const SLOT_NORMALS = [
     new THREE.Vector3(1, 0, 0),
     new THREE.Vector3(-1, 0, 0),
@@ -57,6 +59,35 @@ function makeDieMaterials(held, slots = DEFAULT_SLOTS) {
         roughness: 0.38,
         metalness: 0.04
     }));
+}
+
+function makeRoundedDieGeometry() {
+    const geometry = new THREE.BoxGeometry(DIE_SIZE, DIE_SIZE, DIE_SIZE, 8, 8, 8);
+    const position = geometry.attributes.position;
+    const half = HALF;
+    const inner = half - CORNER_RADIUS;
+    const vertex = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+        vertex.fromBufferAttribute(position, i);
+        const sx = vertex.x < 0 ? -1 : 1;
+        const sy = vertex.y < 0 ? -1 : 1;
+        const sz = vertex.z < 0 ? -1 : 1;
+        const ax = Math.abs(vertex.x);
+        const ay = Math.abs(vertex.y);
+        const az = Math.abs(vertex.z);
+        const cx = Math.max(ax - inner, 0);
+        const cy = Math.max(ay - inner, 0);
+        const cz = Math.max(az - inner, 0);
+        const len = Math.hypot(cx, cy, cz);
+        if (len > 0) {
+            vertex.x = sx * (Math.min(ax, inner) + (cx / len) * CORNER_RADIUS);
+            vertex.y = sy * (Math.min(ay, inner) + (cy / len) * CORNER_RADIUS);
+            vertex.z = sz * (Math.min(az, inner) + (cz / len) * CORNER_RADIUS);
+            position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+        }
+    }
+    geometry.computeVertexNormals();
+    return geometry;
 }
 
 function randomQuat() {
@@ -257,8 +288,8 @@ export async function createDiceTray(container, options = {}) {
     const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -32, 0) });
     world.allowSleep = true;
     world.broadphase = new CANNON.SAPBroadphase(world);
-    world.defaultContactMaterial.friction = 0.28;
-    world.defaultContactMaterial.restitution = 0.42;
+    world.defaultContactMaterial.friction = 0.32;
+    world.defaultContactMaterial.restitution = 0.3;
 
     const floorBody = new CANNON.Body({ mass: 0, shape: new CANNON.Plane() });
     floorBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
@@ -277,9 +308,10 @@ export async function createDiceTray(container, options = {}) {
 
     const dice = [];
     const dieShape = new CANNON.Box(new CANNON.Vec3(HALF, HALF, HALF));
+    const dieGeometry = makeRoundedDieGeometry();
     const blobTexture = makeBlobTexture();
     for (let i = 0; i < 5; i++) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(DIE_SIZE, DIE_SIZE, DIE_SIZE), makeDieMaterials(false));
+        const mesh = new THREE.Mesh(dieGeometry, makeDieMaterials(false));
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         mesh.userData.index = i;
@@ -304,8 +336,8 @@ export async function createDiceTray(container, options = {}) {
             allowSleep: true,
             sleepSpeedLimit: 0.18,
             sleepTimeLimit: 0.28,
-            linearDamping: 0.12,
-            angularDamping: 0.14
+            linearDamping: 0.1,
+            angularDamping: 0.08
         });
         body.position.set((i - 2) * REST_GAP, HALF, 0);
         world.addBody(body);
@@ -433,39 +465,24 @@ export async function createDiceTray(container, options = {}) {
         }
     }
 
-    function separateDice() {
-        for (let pass = 0; pass < 10; pass++) {
-            for (let i = 0; i < dice.length; i++) {
-                for (let j = i + 1; j < dice.length; j++) {
-                    const a = dice[i];
-                    const b = dice[j];
-                    const dx = a.body.position.x - b.body.position.x;
-                    const dz = a.body.position.z - b.body.position.z;
-                    const dist = Math.hypot(dx, dz) || 0.001;
-                    const minDist = DIE_SIZE + 0.16;
-                    if (dist < minDist) {
-                        const push = (minDist - dist) / 2;
-                        const nx = dx / dist;
-                        const nz = dz / dist;
-                        if (!a.held) {
-                            a.body.position.x += nx * push;
-                            a.body.position.z += nz * push;
-                        }
-                        if (!b.held) {
-                            b.body.position.x -= nx * push;
-                            b.body.position.z -= nz * push;
-                        }
-                    }
-                }
-            }
-            dice.forEach((die) => {
-                if (die.held) return;
-                const clampX = INNER_X - HALF - 0.04;
-                const clampZ = INNER_Z - HALF - 0.12;
-                die.body.position.x = Math.max(-clampX, Math.min(clampX, die.body.position.x));
-                die.body.position.z = Math.max(-clampZ, Math.min(clampZ, die.body.position.z));
-                die.body.position.y = HALF;
-            });
+    function guideLane(die, index) {
+        if (!rolling || die.held || die.body.type === CANNON.Body.STATIC) return;
+        const lane = (index - 2) * LANE_GAP + (die.laneJitter || 0);
+        const slackX = 0.14;
+        const slackZ = 0.58;
+        if (die.body.position.x > lane + slackX) {
+            die.body.position.x = lane + slackX;
+            die.body.velocity.x = -Math.abs(die.body.velocity.x) * 0.28;
+        } else if (die.body.position.x < lane - slackX) {
+            die.body.position.x = lane - slackX;
+            die.body.velocity.x = Math.abs(die.body.velocity.x) * 0.28;
+        }
+        if (die.body.position.z > slackZ) {
+            die.body.position.z = slackZ;
+            die.body.velocity.z = -Math.abs(die.body.velocity.z) * 0.32;
+        } else if (die.body.position.z < -slackZ) {
+            die.body.position.z = -slackZ;
+            die.body.velocity.z = Math.abs(die.body.velocity.z) * 0.32;
         }
     }
 
@@ -475,7 +492,10 @@ export async function createDiceTray(container, options = {}) {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
         world.step(1 / 60, dt, 3);
-        dice.forEach(containDie);
+        dice.forEach((die, index) => {
+            containDie(die);
+            guideLane(die, index);
+        });
         dice.forEach(copyBodyToMesh);
         renderer.render(scene, camera);
     }
@@ -494,8 +514,8 @@ export async function createDiceTray(container, options = {}) {
 
     async function settleDice() {
         const start = performance.now();
-        while (performance.now() - start < 4200) {
-            if (dice.every(isQuiet) && performance.now() - start > 700) break;
+        while (performance.now() - start < 4600) {
+            if (dice.every(isQuiet) && performance.now() - start > 900) break;
             await wait(40);
         }
         const landed = [];
@@ -511,8 +531,8 @@ export async function createDiceTray(container, options = {}) {
             if (die.held) return;
             die.body.velocity.setZero();
             die.body.angularVelocity.setZero();
-            die.body.position.y = HALF;
-            // Keep the face that landed up. Only square a cocked die.
+            // Keep the landing spot. Only settle onto the felt and square a cocked die.
+            if (die.body.position.y < HALF) die.body.position.y = HALF;
             die.mesh.quaternion.copy(quatWithSlotUp(upSlot, current));
             setBodyQuatFromMesh(die);
             die.body.type = CANNON.Body.STATIC;
@@ -520,8 +540,6 @@ export async function createDiceTray(container, options = {}) {
             die.body.updateMassProperties();
             copyBodyToMesh(die);
         });
-        separateDice();
-        dice.forEach(copyBodyToMesh);
         return landed;
     }
 
@@ -553,13 +571,19 @@ export async function createDiceTray(container, options = {}) {
                 }
                 unfreeze(die);
                 setDieSlots(die, DEFAULT_SLOTS);
-                die.body.position.set((i - 2) * 0.95 + (Math.random() - 0.5) * 0.5, 2.8 + Math.random() * 1.15, (Math.random() - 0.5) * 1.35);
+                die.laneJitter = (Math.random() - 0.5) * 0.16;
+                const lane = (i - 2) * LANE_GAP + die.laneJitter;
+                die.body.position.set(lane, 2.5 + Math.random() * 0.7, (Math.random() - 0.5) * 0.45);
                 die.body.quaternion.copy(randomQuat());
-                die.body.velocity.set((Math.random() - 0.5) * 4, -1.5, (Math.random() - 0.5) * 3);
+                die.body.velocity.set(
+                    (Math.random() - 0.5) * 0.8,
+                    0.2 + Math.random() * 0.7,
+                    (Math.random() - 0.5) * 1.3
+                );
                 die.body.angularVelocity.set(
-                    (Math.random() - 0.5) * 18,
-                    (Math.random() - 0.5) * 18,
-                    (Math.random() - 0.5) * 18
+                    (Math.random() - 0.5) * 28,
+                    (Math.random() - 0.5) * 26,
+                    (Math.random() - 0.5) * 28
                 );
                 die.body.wakeUp();
             });
