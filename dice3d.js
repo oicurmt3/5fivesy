@@ -334,8 +334,8 @@ export async function createDiceTray(container, options = {}) {
             mass: 1.1,
             shape: dieShape,
             allowSleep: true,
-            sleepSpeedLimit: 0.18,
-            sleepTimeLimit: 0.28,
+            sleepSpeedLimit: 0.08,
+            sleepTimeLimit: 0.7,
             linearDamping: 0.1,
             angularDamping: 0.08
         });
@@ -509,13 +509,21 @@ export async function createDiceTray(container, options = {}) {
         if (die.held) return true;
         const v = die.body.velocity.length();
         const w = die.body.angularVelocity.length();
-        return die.body.sleepState === CANNON.Body.SLEEPING || (v < 0.22 && w < 0.28);
+        const resting = die.body.position.y <= HALF + 0.06;
+        return resting && v < 0.07 && w < 0.09;
     }
 
     async function settleDice() {
         const start = performance.now();
-        while (performance.now() - start < 4600) {
-            if (dice.every(isQuiet) && performance.now() - start > 900) break;
+        let quietSince = 0;
+        while (performance.now() - start < 7500) {
+            if (dice.every(isQuiet)) {
+                if (!quietSince) quietSince = performance.now();
+                // Stay unlocked until every die has been still for a beat.
+                if (performance.now() - quietSince > 650 && performance.now() - start > 1800) break;
+            } else {
+                quietSince = 0;
+            }
             await wait(40);
         }
         const landed = [];
