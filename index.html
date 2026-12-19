@@ -24,11 +24,6 @@
         --button-background: #8B0000; /* Dark Red button background */
         --button-hover: #CD5C5C; /* Button hover color */
         --border-color: #CD5C5C; /* Border color */
-        --surface: #fffaf3;
-        --muted: #6b5b52;
-        --primary: #8B0000;
-        --line: #e2d3c4;
-        --zero: #b3a59c;
     }
 
     body {
@@ -171,157 +166,50 @@
     .score-sheet {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 20px;
     }
 
     .upper-section, .lower-section {
-        border: 1px solid var(--line);
-        padding: 10px;
-        border-radius: 14px;
-        background-color: var(--surface);
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        border-radius: 10px;
+        background-color: var(--background-color);
     }
 
     .upper-section h3, .lower-section h3 {
-        margin: 0 0 8px;
-        color: var(--primary);
-        border-bottom: 1px solid var(--line);
-        padding-bottom: 8px;
-        font-size: 15px;
-        letter-spacing: 0.02em;
-    }
-
-    .score-option, .score-meta {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        box-sizing: border-box;
-        min-height: 44px;
-        padding: 8px 12px;
-        border-radius: 10px;
-        margin-bottom: 4px;
+        margin-top: 0;
+        color: #333;
+        border-bottom: 2px solid var(--primary-color);
+        padding-bottom: 10px;
+        margin-bottom:10px;
     }
 
     .score-option {
-        border: 1px solid transparent;
+        display: flex;
+        justify-content: space-between;
+        padding: 8px;
+        border: 1px solid var(--secondary-color);
+        border-radius: 5px;
+        margin-bottom: 5px;
         cursor: pointer;
-        transition: background-color 0.2s ease, color 0.2s ease;
-        background-color: #fff;
+        transition: background-color 0.3s ease;
+        background-color: var(--die-background);
         color: #333;
-    }
-
-    .score-name {
-        font-weight: 600;
-    }
-
-    .score-value {
-        font-variant-numeric: tabular-nums;
-        font-weight: 700;
-        min-width: 2.2em;
-        text-align: right;
-    }
-
-    .score-option.preview .score-value {
-        color: var(--muted);
-        font-weight: 600;
-    }
-
-    .score-option.zero .score-value {
-        color: var(--zero);
-    }
-
-    .score-option.best {
-        box-shadow: inset 3px 0 0 var(--primary);
     }
 
     .score-option:hover {
-        background-color: #f7efe6;
+        background-color: rgba(139, 0, 0, 0.1); /* Light hover effect */
     }
 
     .score-option.scored {
-        background-color: #f3e6dc;
-        color: #333;
+        background-color: var(--secondary-color);
+        color: white;
         cursor: not-allowed;
-        box-shadow: none;
     }
 
-    .score-option.scored .score-value {
-        color: var(--primary);
-        font-weight: 700;
-    }
-
-    .score-option.scored:hover {
-        background-color: #f3e6dc;
-    }
-
-    .score-option.selected,
-    .score-option.selected:hover {
-        background-color: var(--primary);
+    .score-option.selected {
+        background-color: var(--primary-color);
         color: white;
-        box-shadow: none;
-    }
-
-    .score-option.selected .score-value,
-    .score-option.selected.preview .score-value,
-    .score-option.selected.zero .score-value {
-        color: white;
-        font-weight: 700;
-    }
-
-    .score-meta {
-        color: var(--muted);
-        font-size: 14px;
-        min-height: 36px;
-        padding-top: 4px;
-        padding-bottom: 4px;
-        margin-bottom: 0;
-    }
-
-    .score-meta .score-value {
-        color: #333;
-    }
-
-    .score-summary {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 8px;
-        margin-top: 12px;
-        padding: 10px 12px;
-        border-radius: 14px;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        color: #333;
-    }
-
-    .summary-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        font-size: 12px;
-        color: var(--muted);
-        text-align: center;
-    }
-
-    .summary-label {
-        font-size: 12px;
-        color: var(--muted);
-    }
-
-    .summary-item strong {
-        font-size: 20px;
-        font-weight: 700;
-        color: #333;
-        font-variant-numeric: tabular-nums;
-    }
-
-    #total-score > .score-value {
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--primary);
-        font-variant-numeric: tabular-nums;
     }
 
     .rolls-left {
@@ -332,17 +220,18 @@
         color: #333;
     }
 
-    @media (max-width: 767px) {
-        .upper-section, .lower-section {
-            padding: 8px;
-        }
-        .score-option, .score-meta {
-            padding: 8px 10px;
-        }
-        .summary-item strong,
-        #total-score > .score-value {
-            font-size: 18px;
-        }
+    #upper-bonus, #yahtzee-bonus {
+        font-weight: bold;
+        color: #333;
+        margin-top: 10px;
+    }
+
+    #total-score, #upper-total, #lower-total {
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        margin-top: 20px;
+        color: #333;
     }
 
     @media (min-width: 768px) {
@@ -351,7 +240,6 @@
         }
         .score-sheet {
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
         }
         .die {
             width: 60px;
@@ -423,33 +311,29 @@
         <div class="score-sheet">
             <div class="upper-section">
                 <h3>Upper Section</h3>
-                <div class="score-option" data-category="ones"><span class="score-name">Ones</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="twos"><span class="score-name">Twos</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="threes"><span class="score-name">Threes</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="fours"><span class="score-name">Fours</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="fives"><span class="score-name">Fives</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="sixes"><span class="score-name">Sixes</span><span class="score-value">0</span></div>
-                <div id="upper-bonus" class="score-meta"><span class="score-name">Upper Bonus</span><span class="score-value">0</span></div>
-                <div id="upper-total" class="score-meta"><span class="score-name">Upper Total</span><span class="score-value">0</span></div>
+                <div class="score-option" data-category="ones">Ones: <span>0</span></div>
+                <div class="score-option" data-category="twos">Twos: <span>0</span></div>
+                <div class="score-option" data-category="threes">Threes: <span>0</span></div>
+                <div class="score-option" data-category="fours">Fours: <span>0</span></div>
+                <div class="score-option" data-category="fives">Fives: <span>0</span></div>
+                <div class="score-option" data-category="sixes">Sixes: <span>0</span></div>
+                <div id="upper-bonus">Upper Bonus: <span>0</span></div>
+                <div id="upper-total">Upper Total: <span>0</span></div>
             </div>
             <div class="lower-section">
                 <h3>Lower Section</h3>
-                <div class="score-option" data-category="threeOfAKind"><span class="score-name">Three of a Kind</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="fourOfAKind"><span class="score-name">Four of a Kind</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="fullHouse"><span class="score-name">Full House</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="smallStraight"><span class="score-name">Small Straight</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="largeStraight"><span class="score-name">Large Straight</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="yahtzee"><span class="score-name">5fivesy</span><span class="score-value">0</span></div>
-                <div class="score-option" data-category="chance"><span class="score-name">Chance</span><span class="score-value">0</span></div>
-                <div id="yahtzee-bonus" class="score-meta"><span class="score-name">5fivesy Bonus</span><span class="score-value">0</span></div>
-                <div id="lower-total" class="score-meta"><span class="score-name">Lower Total</span><span class="score-value">0</span></div>
+                <div class="score-option" data-category="threeOfAKind">Three of a Kind: <span>0</span></div>
+                <div class="score-option" data-category="fourOfAKind">Four of a Kind: <span>0</span></div>
+                <div class="score-option" data-category="fullHouse">Full House: <span>0</span></div>
+                <div class="score-option" data-category="smallStraight">Small Straight: <span>0</span></div>
+                <div class="score-option" data-category="largeStraight">Large Straight: <span>0</span></div>
+                <div class="score-option" data-category="yahtzee">5fivesy: <span>0</span></div>
+                <div class="score-option" data-category="chance">Chance: <span>0</span></div>
+                <div id="yahtzee-bonus">5fivesy Bonus: <span>0</span></div>
+                <div id="lower-total">Lower Total: <span>0</span></div>
             </div>
         </div>
-        <div class="score-summary" id="score-summary">
-            <div class="summary-item"><span class="summary-label">Turn</span><strong><span id="turn-count">1</span> / 13</strong></div>
-            <div class="summary-item"><span class="summary-label">Upper</span><strong><span id="upper-progress">0</span> / 63</strong></div>
-            <div class="summary-item summary-total" id="total-score"><span class="summary-label">Total</span><span class="score-value">0</span></div>
-        </div>
+        <div id="total-score">Grand Total: <span>0</span></div>
         <!-- Audio elements -->
         <audio id="diceSound" src="https://sandgroper.net/5fivesy/choose.mp3" preload="auto"></audio>
         <audio id="scoreSound" src="https://sandgroper.net/5fivesy/success.mp3"  preload="auto"></audio>
@@ -521,13 +405,11 @@ e.g. <img alt="3" src="Dice-3-b.svg.png" width="32" height="32"> <img alt="3" sr
     const diceFaces = document.getElementById('dice-faces');
     const rollBtn = document.getElementById('roll-btn');
     const scoreOptions = Array.from(document.querySelectorAll('.score-option'));
-    const totalScoreDisplay = document.querySelector('#total-score .score-value');
-    const upperTotalDisplay = document.querySelector('#upper-total .score-value');
-    const lowerTotalDisplay = document.querySelector('#lower-total .score-value');
-    const upperBonusDisplay = document.querySelector('#upper-bonus .score-value');
-    const yahtzeeBonusDisplay = document.querySelector('#yahtzee-bonus .score-value');
-    const turnCountDisplay = document.getElementById('turn-count');
-    const upperProgressDisplay = document.getElementById('upper-progress');
+    const totalScoreDisplay = document.getElementById('total-score').querySelector('span');
+    const upperTotalDisplay = document.getElementById('upper-total').querySelector('span');
+    const lowerTotalDisplay = document.getElementById('lower-total').querySelector('span');
+    const upperBonusDisplay = document.querySelector('#upper-bonus span');
+    const yahtzeeBonusDisplay = document.querySelector('#yahtzee-bonus span');
     const rollsLeftDisplay = document.getElementById('rolls-left');
     // Removed separate shareBtn variable
     // const shareBtn = document.getElementById('share-btn');
@@ -715,53 +597,22 @@ e.g. <img alt="3" src="Dice-3-b.svg.png" width="32" height="32"> <img alt="3" sr
         }
     }
 
-    function scoreValueEl(option) {
-        return option.querySelector('.score-value');
-    }
-
-    function rawUpperScore(sectionScore = upperSectionScore, bonusAwarded = upperBonusAwarded) {
-        return sectionScore - (bonusAwarded ? 35 : 0);
-    }
-
-    function refreshScoreboardChrome(upperForProgress = rawUpperScore()) {
-        const canPreview = gameStarted;
-        let best = 0;
-        scoreOptions.forEach(option => {
-            option.classList.remove('preview', 'zero', 'best');
-            if (option.classList.contains('scored')) return;
-            const value = Number(scoreValueEl(option).textContent);
-            option.classList.add('preview');
-            if (value === 0) option.classList.add('zero');
-            if (canPreview && value > best) best = value;
-        });
-        if (canPreview && best > 0) {
-            scoreOptions.forEach(option => {
-                if (!option.classList.contains('scored') && Number(scoreValueEl(option).textContent) === best) {
-                    option.classList.add('best');
-                }
-            });
-        }
-        turnCountDisplay.textContent = String(scoredCategories >= 13 ? 13 : scoredCategories + 1);
-        upperProgressDisplay.textContent = String(upperForProgress);
-    }
-
     // Update Possible Scores Function
     function updatePossibleScores() {
         scoreOptions.forEach(option => {
             if (!option.classList.contains('scored')) {
                 const category = option.dataset.category;
                 const score = calculateScore(category);
-                scoreValueEl(option).textContent = score;
+                option.querySelector('span').textContent = score;
             }
         });
-        refreshScoreboardChrome();
     }
 
     // Lock In Score Function
     function lockInScore() {
         if (!selectedCategoryElement || rolling) return;
         const category = selectedCategoryElement.dataset.category;
-        const score = Number(scoreValueEl(selectedCategoryElement).textContent);
+        const score = Number(selectedCategoryElement.querySelector('span').textContent);
 
         totalScore += score;
         selectedCategoryElement.classList.add('scored');
@@ -814,8 +665,6 @@ e.g. <img alt="3" src="Dice-3-b.svg.png" width="32" height="32"> <img alt="3" sr
         totalScoreDisplay.textContent = totalScore;
         upperTotalDisplay.textContent = upperSectionScore;
         lowerTotalDisplay.textContent = lowerSectionScore;
-        upperBonusDisplay.textContent = upperBonusAwarded ? 35 : 0;
-        refreshScoreboardChrome();
     }
 
     // Update Potential Totals Function
@@ -825,14 +674,11 @@ e.g. <img alt="3" src="Dice-3-b.svg.png" width="32" height="32"> <img alt="3" sr
         let potentialTotal = totalScore;
         let potentialUpperBonus = upperBonusAwarded ? 35 : 0;
 
-        let progressUpper = rawUpperScore();
-
         if (selectedCategoryElement) {
             const category = selectedCategoryElement.dataset.category;
-            const score = Number(scoreValueEl(selectedCategoryElement).textContent);
+            const score = Number(selectedCategoryElement.querySelector('span').textContent);
             if (['ones', 'twos', 'threes', 'fours', 'fives', 'sixes'].includes(category)) {
                 potentialUpper += score;
-                progressUpper += score;
                 // Check if potential upper bonus is achieved
                 if (potentialUpper >= 63 && !upperBonusAwarded) {
                     potentialUpperBonus = 35;
@@ -855,7 +701,6 @@ e.g. <img alt="3" src="Dice-3-b.svg.png" width="32" height="32"> <img alt="3" sr
         lowerTotalDisplay.textContent = potentialLower;
         totalScoreDisplay.textContent = potentialTotal;
         upperBonusDisplay.textContent = potentialUpperBonus;
-        refreshScoreboardChrome(progressUpper);
     }
 
     // End Turn Function
@@ -882,11 +727,10 @@ e.g. <img alt="3" src="Dice-3-b.svg.png" width="32" height="32"> <img alt="3" sr
     function resetPossibleScores() {
         scoreOptions.forEach(option => {
             if (!option.classList.contains('scored')) {
-                scoreValueEl(option).textContent = '0';
+                option.querySelector('span').textContent = '0';
                 option.classList.remove('selected');
             }
         });
-        refreshScoreboardChrome();
     }
 
     // End Game Function with Share Button
@@ -1039,8 +883,7 @@ e.g. <img alt="3" src="Dice-3-b.svg.png" width="32" height="32"> <img alt="3" sr
             scoreOptions.forEach(option => {
                 option.classList.remove('scored');
                 option.classList.remove('selected');
-                scoreValueEl(option).textContent = '0';
-                option.classList.remove('preview', 'zero', 'best');
+                option.querySelector('span').textContent = '0';
                 option.addEventListener('click', scoreOptionClicked); // Re-add event listener
             });
 
@@ -1051,7 +894,6 @@ e.g. <img alt="3" src="Dice-3-b.svg.png" width="32" height="32"> <img alt="3" sr
 
             resetPossibleScores();
             updateRollBtn();
-            updateTotalScores();
         }
     });
 
