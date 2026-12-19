@@ -323,7 +323,7 @@ export async function createDiceTray(container, options = {}) {
         const height = Math.max(container.clientHeight, 1);
         camera.aspect = width / height;
         // Stay close on desktop; pull back only when a narrow tray would crop the dice.
-        const fit = camera.aspect >= 1.85 ? 1 : Math.min(1.55, 1.85 / camera.aspect);
+        const fit = camera.aspect >= 1.85 ? 1.22 : Math.min(1.58, 2.02 / camera.aspect);
         camera.position.set(0, 7.35 * fit, 4.15 * fit);
         camera.lookAt(0, 0.22, 0);
         camera.updateProjectionMatrix();
@@ -411,8 +411,8 @@ export async function createDiceTray(container, options = {}) {
 
     function containDie(die) {
         if (die.held || die.body.type === CANNON.Body.STATIC) return;
-        const limitX = INNER_X - HALF - 0.04;
-        const limitZ = INNER_Z - HALF - 0.04;
+        const limitX = INNER_X - HALF - 0.08;
+        const limitZ = INNER_Z - HALF - 0.18;
         if (die.body.position.x > limitX) {
             die.body.position.x = limitX;
             die.body.velocity.x = -Math.abs(die.body.velocity.x) * 0.45;
@@ -460,8 +460,8 @@ export async function createDiceTray(container, options = {}) {
             }
             dice.forEach((die) => {
                 if (die.held) return;
-                const clampX = INNER_X - HALF;
-                const clampZ = INNER_Z - HALF;
+                const clampX = INNER_X - HALF - 0.04;
+                const clampZ = INNER_Z - HALF - 0.12;
                 die.body.position.x = Math.max(-clampX, Math.min(clampX, die.body.position.x));
                 die.body.position.z = Math.max(-clampZ, Math.min(clampZ, die.body.position.z));
                 die.body.position.y = HALF;
